@@ -5,6 +5,7 @@ import cors from "cors";
 import connectDB from "./config/db.js";
 import authRouter from "./routes/auth.routes.js";
 import userRouter from "./routes/user.routes.js";
+import postRouter from "./routes/post.routes.js";
 import { errorMiddleware } from "./middlewares/error.middleware.js";
 
 // Load .env variables first
@@ -20,6 +21,7 @@ app.use(cors());           // allow cross-origin requests
 // ── Routes ─────────────────────────────
 app.use("/api/auth", authRouter);  // signup, login
 app.use("/api/user", userRouter);  // profile, update
+app.use("/api/post", postRouter);
 
 // ── Error Middleware (always last!) ────
 app.use(errorMiddleware);
