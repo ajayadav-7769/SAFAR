@@ -111,4 +111,88 @@ const deletePost = async (req, res, next) => {
   }
 };
 
-export { createPost, getAllPosts, getPostById, deletePost };
+// Toggle Like / Unlike Post
+const toggleLike = async (req, res, next) => {
+  try {
+    const postId = req.params.id;
+    const userId = req.user.id; // from JWT
+
+    const post = await Post.findById(postId);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: "Post not found!",
+      });
+    }
+
+    // Check if user already liked the post
+    const isLiked = post.likes.includes(userId);
+
+    if (isLiked) {
+      // UNLIKE: Remove user ID
+      post.likes.pull(userId);
+    } else {
+      // LIKE: Add user ID
+      post.likes.push(userId);
+    }
+
+    await post.save();
+
+    return res.status(200).json({
+      success: true,
+      message: isLiked ? "Post unliked!" : "Post liked!",
+      likesCount: post.likes.length,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+// Add a Comment
+const addComment = async (req, res, next) => {
+  try {
+    const postId = req.params.id;
+    const userId = req.user.id; // from JWT
+    const { text } = req.body;
+
+    if (!text) {
+      return res.status(400).json({
+        success: false,
+        message: "Comment text is required!",
+      });
+    }
+
+    const post = await Post.findById(postId);
+
+    if (!post) {
+      return res.status(404).json({
+        success: false,
+        message: "Post not found!",
+      });
+    }
+
+    // Create the comment object
+    const newComment = {
+      user: userId,
+      text: text,
+    };
+
+    // Push it to the post's comments array
+    post.comments.push(newComment);
+    await post.save();
+
+    // Populate the user info for the newly added comment so the frontend can display the avatar immediately
+    await post.populate("comments.user", "userName avatar");
+
+    return res.status(201).json({
+      success: true,
+      message: "Comment added successfully!",
+      comments: post.comments,
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export { createPost, getAllPosts, getPostById, deletePost, toggleLike, addComment };
